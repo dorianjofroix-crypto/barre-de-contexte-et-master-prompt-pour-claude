@@ -1,1 +1,36 @@
-# barre-de-contexte-et-master-prompt-pour-claude
+# barre-saisie
+
+Mod pour **Claude Code** (terminal, application de bureau, VS Code, web) : une barre fixe au-dessus de la zone de saisie.
+
+| Élément | Source de la donnée | Fiabilité |
+| --- | --- | --- |
+| Contexte (jetons / fenêtre, %) | `session.measure` / `$.session.usage().context` | Exact pour la **dernière réponse** ; ne compte ni la réponse en cours ni ce que tu tapes |
+| Limites 5 h et 7 j (% + réinitialisation) | en-têtes de limite renvoyés par l'API à chaque réponse | Exact à la dernière réponse ; vide sans abonnement Pro/Max ou avant la 1re réponse |
+| Cache de prompts (actif / expiré + compte à rebours) | `promptCache.expiresAt` = dernière requête + durée de vie (5 min ou 1 h) | **Estimation côté client** : le serveur peut libérer le cache plus tôt |
+| Bouton Master Prompt | `$.prompt.read` → `$.model.complete` (Sonnet) → `$.prompt.fill` | Ne soumet jamais rien ; consomme un peu de ton quota |
+
+Une seule ligne compacte : anneaux ○ ◔ ◑ ◕ ● qui se remplissent avec le %, « – » sans donnée, « cache chaud m:ss » ou « cache froid », bouton « Master prompt » à droite. Couleurs : vert < 60 %, orange 60–85 %, rouge ≥ 85 % (constantes `SEUIL_ORANGE` / `SEUIL_ROUGE`).
+
+## Fichiers
+
+- `.claude-plugin/plugin.json` : carte d'identité du mod (nom, version, description, chemin du contrat de types).
+- `hooks/hooks.json` : indique à Claude Code quel module charger (`register.tsx`).
+- `hooks/register.tsx` : le code : lecture des mesures, minuteur du compte à rebours, dessin de la barre, Master Prompt et Annuler.
+- `types/index.d.ts` : contrat de types de l'état partagé (`$.state`) que le mod conserve.
+- `hooks/barre.test.tsx` : tests automatiques (`claude plugin test`).
+
+## Installation
+
+```bash
+claude --plugin-dir /chemin/vers/barre-saisie
+```
+
+Tests et validation :
+
+```bash
+claude plugin validate /chemin/vers/barre-saisie
+```
+
+```bash
+claude plugin test /chemin/vers/barre-saisie
+```

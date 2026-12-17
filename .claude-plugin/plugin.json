@@ -1,0 +1,6 @@
+{
+  "name": "barre-saisie",
+  "version": "0.1.0",
+  "description": "Barre au-dessus de la saisie : contexte, limites 5 h / 7 j, cache de prompts et bouton Master Prompt",
+  "types": "./types/index.d.ts"
+}

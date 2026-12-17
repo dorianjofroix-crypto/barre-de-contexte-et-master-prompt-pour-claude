@@ -1,0 +1,4 @@
+# Types générés par Claude Code au chargement du mod
+.claude-plugin/types/
+node_modules/
+.env
