@@ -9,7 +9,7 @@ Mod pour **Claude Code** (terminal, application de bureau, VS Code, web) : une b
 | Cache de prompts (actif / expiré + compte à rebours) | `promptCache.expiresAt` = dernière requête + durée de vie (5 min ou 1 h) | **Estimation côté client** : le serveur peut libérer le cache plus tôt |
 | Bouton Master Prompt | `$.prompt.read` → `$.model.complete` (Sonnet) → `$.prompt.fill` | Ne soumet jamais rien ; consomme un peu de ton quota |
 
-Une seule ligne compacte : anneaux ○ ◔ ◑ ◕ ● qui se remplissent avec le %, « – » sans donnée, « cache chaud m:ss » ou « cache froid », bouton « Master prompt » à droite. Couleurs : vert < 60 %, orange 60–85 %, rouge ≥ 85 % (constantes `SEUIL_ORANGE` / `SEUIL_ROUGE`).
+Une seule ligne compacte : une jauge horizontale par indicateur, qui se remplit avec le %, « – » sans donnée, « cache chaud m:ss » ou « cache froid », bouton « Master prompt » à droite. Couleurs : vert < 60 %, orange 60–85 %, rouge ≥ 85 % (constantes `SEUIL_ORANGE` / `SEUIL_ROUGE`).
 
 ## Fichiers
 

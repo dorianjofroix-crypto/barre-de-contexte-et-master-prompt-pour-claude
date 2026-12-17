@@ -72,10 +72,6 @@ const heureReset = (iso: string | undefined, avecJour: boolean): string => {
   return avecJour ? `${JOURS[d.getDay()]} ${deux(d.getDate())}/${deux(d.getMonth() + 1)} ${h}` : h
 }
 
-/** Anneau qui se remplit avec le % : ○ ◔ ◑ ◕ ●. */
-const anneau = (pct: number): string =>
-  pct < 12.5 ? '○' : pct < 37.5 ? '◔' : pct < 62.5 ? '◑' : pct < 87.5 ? '◕' : '●'
-
 const compteARebours = (ms: number): string => {
   const s = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(s / 60)}:${deux(s % 60)}`
@@ -206,7 +202,7 @@ export const register: Register = on => {
   })
 
   // ----- La barre ------------------------------------------------------------
-  // Une seule ligne compacte : « ◔ Contexte 76 % · ◑ 5 h 42 % · ● 7 j 91 % · cache chaud 3:12   [Master prompt] »
+  // Une seule ligne compacte : « Contexte ▬▬▬░ 76 % - 5 h ▬▬░░ 42 % - 7 j ▬▬▬▬ 91 % - cache chaud 3:12   [Master prompt] »
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
     if (e.props.hasSurvey) return next(e)
@@ -218,15 +214,30 @@ export const register: Register = on => {
     const peutAnnuler = (await read($, brouillonAvant)) !== null
     const now = await $.clock.now()
 
-    /** Un indicateur : anneau qui se remplit + libellé + valeur (ou « – »). */
+    const terminal = e.surface === 'terminal'
+
+    /** Jauge horizontale : fond gris, remplissage coloré selon le %. Vide sans donnée. */
+    const jauge = (pct: number | undefined) => (
+      <Box
+        width={terminal ? 8 : 52}
+        height={terminal ? 1 : 0.5}
+        backgroundColor={terminal ? 'userMessageBackground' : 'promptBorder'}
+      >
+        {pct !== undefined && (
+          <Box
+            width={`${Math.min(100, Math.max(0, Math.round(pct)))}%`}
+            height="100%"
+            backgroundColor={ton(pct)}
+          />
+        )}
+      </Box>
+    )
+
+    /** Un indicateur : libellé + jauge + valeur (ou « – ») + détail discret. */
     const item = (cle: string, libelle: string, pct: number | undefined, detail?: string) => (
       <Box key={cle} gap="xs" alignItems="center">
-        {pct === undefined ? (
-          <Text size="footnote" dimColor>○</Text>
-        ) : (
-          <Text size="footnote" color={ton(pct)}>{anneau(pct)}</Text>
-        )}
         <Text size="footnote">{libelle}</Text>
+        {jauge(pct)}
         {pct === undefined ? (
           <Text size="footnote" dimColor>–</Text>
         ) : (
