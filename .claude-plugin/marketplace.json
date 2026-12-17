@@ -1,0 +1,5 @@
+{
+  "name": "barre-de-contexte",
+  "owner": { "name": "Dorian" },
+  "plugins": [{ "name": "barre-saisie", "source": "./" }]
+}
